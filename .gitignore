@@ -1,0 +1,20 @@
+# בסיסי נתונים מקומיים
+*.db
+*.db-journal
+
+# קבצי Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# קבצי Excel (לא להעלות ל-GitHub – מידע רגיש)
+*.xlsx
+*.xls
+
+# קבצי ניתוח זמניים
+analysis_output.txt
+dashboard_raw.txt
+
+# Streamlit cache
+.streamlit/cache/
