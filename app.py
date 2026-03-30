@@ -349,30 +349,20 @@ if IS_LOCAL and XLSX_PATH and os.path.exists(XLSX_PATH):
         xlsx_bytes = f.read()
 
 else:
-    # ── ענן: נסה secrets, אחר-כך file uploader ─────────────────
-    onedrive_url = st.secrets.get("ONEDRIVE_URL", "") if hasattr(st, "secrets") else ""
-
-    if onedrive_url:
-        try:
-            xlsx_bytes = _download_onedrive(onedrive_url)
-        except Exception as e:
-            st.warning(f"⚠️ לא הצלחתי להוריד מ-OneDrive: {e}")
-
-    if xlsx_bytes is None:
-        st.markdown("### 📂 העלה את קובץ האקסל")
-        uploaded = st.file_uploader(
-            "גרור לכאן את קובץ `שאגת הארי דאשבורד חינוך.xlsx`",
-            type=["xlsx"],
-            key="xlsx_upload"
-        )
-        if uploaded:
-            xlsx_bytes = uploaded.read()
-            st.session_state["xlsx_bytes_cache"] = xlsx_bytes
-        elif "xlsx_bytes_cache" in st.session_state:
-            xlsx_bytes = st.session_state["xlsx_bytes_cache"]
-        else:
-            st.info("ממתין לקובץ… או הגדר **ONEDRIVE_URL** ב-Secrets.")
-            st.stop()
+    # ── ענן: file uploader עם שמירה ב-session_state ─────────────
+    uploaded = st.file_uploader(
+        "📂 העלה את קובץ האקסל (`שאגת הארי דאשבורד חינוך.xlsx`)",
+        type=["xlsx"],
+        key="xlsx_upload"
+    )
+    if uploaded:
+        xlsx_bytes = uploaded.read()
+        st.session_state["xlsx_bytes_cache"] = xlsx_bytes
+    elif "xlsx_bytes_cache" in st.session_state:
+        xlsx_bytes = st.session_state["xlsx_bytes_cache"]
+    else:
+        st.info("📂 העלה את קובץ האקסל כדי להתחיל.")
+        st.stop()
 
 # ── חשב hash ובנה DB אם צריך ──────────────────────────────────
 xlsx_hash = hashlib.md5(xlsx_bytes).hexdigest() if xlsx_bytes else ""
