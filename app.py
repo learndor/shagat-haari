@@ -298,16 +298,9 @@ def load_summary(_xlsx_hash):
         FROM koach_ezer GROUP BY kibbutz_id
     """)
 
-    # נוער בסיכון
-    df_nb = query("""
-        SELECT kibbutz_id, mitiveh_peula as noar_peulot
-        FROM maanot WHERE sug_maen='נוער_בסיכון'
-    """)
-
     df = df_k.merge(df_tot.set_index("kibbutz_id"), left_on="id", right_index=True, how="left") \
              .merge(df_m.set_index("kibbutz_id"),   left_on="id", right_index=True, how="left") \
-             .merge(df_ke.set_index("kibbutz_id"),  left_on="id", right_index=True, how="left") \
-             .merge(df_nb.set_index("kibbutz_id"),  left_on="id", right_index=True, how="left")
+             .merge(df_ke.set_index("kibbutz_id"),  left_on="id", right_index=True, how="left")
 
     df["total_students"] = df[["yesodi","tichon","lida","gan"]].fillna(0).sum(axis=1).astype(int)
     df["koach_total"]    = df["koach_total"].fillna(0).astype(int)
